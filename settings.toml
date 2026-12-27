@@ -1,0 +1,136 @@
+# 声屿 · VoiceIsle — OpenAI-Compatible Gateway + Pluggable Custom ASR Configuration
+# 视觉/规划模型走任意 OpenAI Responses 兼容网关，语音识别走你自己配置的 ASR 接口（OpenAI Whisper / SiliconFlow SenseVoice / Groq / 本地 Faster-Whisper / 自定义 WebSocket）
+# 如需切换档位，只需改下面 [model] provider 一行（或命令行 --provider gateway_fast / gateway_kimi / gateway_ptt）
+
+[model]
+provider = "gateway_pro"           # gateway_pro(推荐:高精平衡+密集画布自动升Kimi 1.1px) | gateway_fast(零点数极速+自动防失准) | gateway_kimi(全程1.1px亚像素) | gateway_ptt(F8按键说话)
+session = true                     # 保持多轮长对话与任务记忆
+quick = true                       # 纯文字快车道并行抢跑（打开程序/清除标注约 0.5s，走免费模型）
+max_parallel = 2                   # 边说边看并发上限（兼顾响应与网关并发池稳定）
+hedge_ms = 3200                    # 单请求超过 3.2s 无回包时自动发对冲请求
+
+# [主力推荐] cn:deepseek-v4.1-flash 作为主力视觉 + 复杂多步规划大脑：
+#   - 普通视觉步骤: cn:deepseek-v4.1-flash (effort=none, 稳定低延迟, 1M原生多模态)
+#   - 复杂多步规划(think): cn:deepseek-v4.1-flash (effort=low)
+#   - 点偏红圈放大复检: 自动切 cn:kimi-k3.2-flash (0.0px亚像素命中!)
+#   - 任何波动自动秒切 global:deepseek-v4.1-flash (x0.00免费) 零报错兜底
+[provider.gateway_pro]
+api = "deepseek"
+model = "gateway-pro"
+effort = "low"
+think = "high"
+small_height = 720                   # 0 = DeepSeek/Kimi 原生 14px 整倍高清网格(1638x1022)，比 600p/720p 更清晰且零拉伸偏移！
+show_press = true                  # 点击无变化时自动附带红圈十字准星局部放大图，下一击稳中！
+halves = false
+keep_tokens = 24000
+url = "http://127.0.0.1:18779/v1"
+key_env = "VOICEISLE_BRIDGE_KEY"
+live = "voiceisle-live"              # 启用全双工流式免提监听（走本地 bridge -> 自定义 ASR）
+transcribe = "openai"
+price = { input = 0.01, cached = 0.001, written = 0.01, output = 0.02 }
+
+# [零点数极速档] 日常步骤走 x0.00 免费 global:deepseek-v4.1-flash (~0.9s, 1.0px)，复杂任务/红圈纠偏自动升 Pro/Kimi！
+[provider.gateway_fast]
+api = "deepseek"
+model = "gateway-fast"
+effort = "low"
+think = "high"
+small_height = 600
+show_press = true
+halves = false
+keep_tokens = 22000
+url = "http://127.0.0.1:18779/v1"
+key_env = "VOICEISLE_BRIDGE_KEY"
+live = "voiceisle-live"
+transcribe = "openai"
+price = { input = 0.001, cached = 0.0001, written = 0.001, output = 0.002 }
+
+# [亚像素精准档] 密集小图标首选 cn:kimi-k3.2-flash (0.0px实测误差!)
+[provider.gateway_kimi]
+api = "deepseek"
+model = "gateway-kimi"
+effort = "low"
+think = "high"
+small_height = 0
+show_press = true
+halves = false
+keep_tokens = 22000
+url = "http://127.0.0.1:18779/v1"
+key_env = "VOICEISLE_BRIDGE_KEY"
+live = "voiceisle-live"
+transcribe = "openai"
+price = { input = 0.005, cached = 0.0005, written = 0.005, output = 0.01 }
+
+# [静音/按键说话档] 关闭常驻免提，改为按住 F8 说话再松手（同样走自定义 ASR 接口）
+[provider.gateway_ptt]
+api = "deepseek"
+model = "gateway-pro"
+effort = "low"
+think = "high"
+small_height = 0
+show_press = true
+halves = false
+keep_tokens = 24000
+url = "http://127.0.0.1:18779/v1"
+key_env = "VOICEISLE_BRIDGE_KEY"
+live = ""
+transcribe = "openai"
+price = { input = 0.01, cached = 0.001, written = 0.01, output = 0.02 }
+
+[live]
+watch = false                      # 走本地 WebSocket (ws://127.0.0.1:18779/live/sessions)
+decide = "voiceisle-local"
+url = "http://127.0.0.1:18779"
+key_env = "VOICEISLE_BRIDGE_KEY"
+gate = 0.6                         # 低于 0.6 的旁白/自言自语自动忽略
+act_gate = 0.35                    # 边说边动手门槛：听清可撤回首步（如打开微信/WPS）即抢跑
+ask_every_ms = 1200                # 长句有新词时每 1.2s 审视一次，避免长句干等
+pause_ms = 550                     # 停顿 550ms 触发一次完整审视
+
+[transcribe.openai]
+model = "voiceisle-asr"
+url = "http://127.0.0.1:18779/v1"
+key_env = "VOICEISLE_BRIDGE_KEY"
+languages = ["zh", "en"]
+keywords = []
+usd_per_hour = 0.0
+
+[mouse]
+size = 20
+rest_s = 4.0
+speed = "fast"                     # 虚拟光标快速丝滑移动，绝不抢占真实鼠标
+still_ms = 50
+patience_ms = 2000
+
+[screen]
+stop_button = false                # 声屿灵动岛已内置实时状态与急停，关闭底层内核独立顶栏避免出现双灵动岛
+jpeg_quality = 82
+fps = 30
+quiet_ms = 150                     # 画面变化后静止 150ms 即判定停稳
+first_change_ms = 350
+max_settle_ms = 1400
+
+[session]
+ask_first = false                   # 发送消息、删除、付款等不可撤销动作先 ask_confirm 确认
+check_steps = 30
+task_clear_s = 45
+wait_screen_s = 600
+away_s = 1800
+
+[hotkeys]
+toggle  = "ctrl+alt+shift+f9"      # 开始 / 结束会话
+confirm = "ctrl+alt+shift+enter"   # 确认高风险操作（也可直接说“确认”）
+talk    = "f8"                     # gateway_ptt 模式按住说话键
+
+[audio]
+microphone = ""                    # 空 = Windows 默认麦克风
+
+[budget]
+daily_usd = 0.0
+total_usd = 0.0
+
+[log]
+dir = "logs"
+text = true                        # 方便排查语音与动作日志
+keep_days = 14
+max_total_mb = 200

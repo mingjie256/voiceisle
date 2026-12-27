@@ -1,0 +1,34 @@
+[project]
+name = "voiceisle"
+version = "1.0.0"
+description = "声屿 · VoiceIsle — Full-duplex voice desktop AI agent for Windows and macOS with AI Dynamic Island, FireRedVAD, ERes2NetV2 voiceprint lock, 1ms fast-lane, pluggable ASR, and local safety guard."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+  { name = "asd550511919-gif", email = "asd550511919@gmail.com" },
+  { name = "VoiceIsle Contributors" },
+]
+keywords = ["ai-agent", "computer-use", "voice-assistant", "dynamic-island", "windows", "macos", "vad", "voiceprint", "uia", "asr"]
+dependencies = [
+  "aiohttp>=3.10.0",
+  "httpx>=0.27.0",
+  "numpy>=1.26.0",
+  "onnxruntime>=1.19.0; sys_platform == 'win32'",
+  "pillow>=10.4.0",
+  "pywin32>=306; sys_platform == 'win32'",
+  "sounddevice>=0.4.7",
+  "websockets>=13.0",
+  "pyobjc-framework-Cocoa>=10.0; sys_platform == 'darwin'",
+  "pyobjc-framework-Quartz>=10.0; sys_platform == 'darwin'",
+  "pyobjc-framework-ApplicationServices>=10.0; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+# macOS 本地语音模型（FireRedVAD / ERes2NetV2 声纹锁）需要 onnxruntime；不装则自动退回能量 VAD
+voice-models = ["onnxruntime>=1.19.0"]
+
+[project.urls]
+Homepage = "https://github.com/mingjie256/voiceisle"
+Repository = "https://github.com/mingjie256/voiceisle"
+Issues = "https://github.com/mingjie256/voiceisle/issues"

@@ -1,0 +1,39 @@
+# Secrets, credentials & personal biometrics (NEVER commit!)
+.env
+.env.local
+*.dpapi
+models/voiceprint.*
+app_notes.json
+ui_prefs.json
+
+# Large binary weights & compiled native kernel (fetched via scripts/download_models.py & Lenfaa/sayhand)
+models/*.onnx
+models/*.json
+models/*.bin
+sayhand.exe
+
+# macOS 本地偏好与开发依赖目录
+.mac_prefs.json
+.deps/
+.pylibs/
+
+# Runtime logs, timelines & Windows shortcuts
+logs/
+*.log
+*.err
+*.lnk
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+dist/
+build/
+*.egg-info/

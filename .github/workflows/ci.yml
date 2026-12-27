@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Compile check
+        run: |
+          python -m py_compile voiceisle.py voiceisle_asr.py voiceisle_audio.py voiceisle_bridge.py voiceisle_fastlane.py voiceisle_island.py voiceisle_platform.py voiceisle_ui.py voiceisle_win32.py voiceisle_macos.py voiceisle_mac_agent.py voiceisle_mac_app.py voiceisle_mac_hotkeys.py voiceisle_mac_hud.py voiceisle_mac_input.py voiceisle_mac_marks.py voiceisle_mac_ocr.py voiceisle_mac_screen.py voiceisle_mac_voice.py scripts/download_models.py tests/test_core.py tests/test_mac_integration.py tests/test_mac_task_guard.py
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  test-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Compile check
+        run: |
+          python -m py_compile voiceisle.py voiceisle_asr.py voiceisle_audio.py voiceisle_bridge.py voiceisle_fastlane.py voiceisle_island.py voiceisle_platform.py voiceisle_ui.py voiceisle_win32.py voiceisle_macos.py voiceisle_mac_agent.py voiceisle_mac_app.py voiceisle_mac_hotkeys.py voiceisle_mac_hud.py voiceisle_mac_input.py voiceisle_mac_marks.py voiceisle_mac_ocr.py voiceisle_mac_screen.py voiceisle_mac_voice.py scripts/download_models.py tests/test_core.py tests/test_mac_integration.py tests/test_mac_task_guard.py
+
+      - name: Run core unit tests
+        run: python -m unittest tests.test_core -v
